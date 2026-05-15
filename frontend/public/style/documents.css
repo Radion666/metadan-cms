@@ -1,0 +1,239 @@
+html, body {
+    overflow: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+}
+
+/* Специальные правила для страницы документа */
+body.document-page {
+    overflow: hidden !important; /* убираем глобальную прокрутку */
+    height: 100vh !important;
+    min-height: 100vh;
+}
+
+/* Фиксированный хедер и футер */
+.header,
+.footer {
+    position: fixed;
+    background: var(--bg-primary) !important;
+    z-index: 100;
+}
+
+/* Основной контейнер для трёх колонок — занимает всю ширину окна */
+.document-layout {
+    position: fixed;
+    top: 110px;      /* высота хедера с отступами: 90px + 40px + 40px */
+    bottom: 90px;    /* высота футера: 90px */
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between; /* прижимаем панели к краям */
+    overflow: hidden;
+    gap: 0;          /* отступы будут заданы через margin/padding */
+}
+
+/* Левая боковая панель — прижата к левому краю */
+.doc-sidebar-left {
+    flex: 0 0 300px;
+    height: 100%;
+    overflow-y: auto;
+    margin-left: 60px;    /* отступ от левого края (как на главной) */
+}
+
+/* Правая боковая панель — прижата к правому краю */
+.doc-sidebar-right {
+    flex: 0 0 260px;
+    height: 100%;
+    overflow-y: auto;
+    margin-right: 60px;   /* отступ от правого края */
+}
+
+/* Центральная область документа — занимает оставшееся пространство */
+.document-container {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    margin: 0 40px;       /* отступы от панелей, чтобы контент не прилипал */
+    padding: 20px 20px 20px 0;
+    max-width: 860px;
+    /* Центрируем блок контента, если он уже */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Стили для навигации по документам (левая панель) */
+.doc-nav {
+    padding-right: 20px;
+}
+
+.doc-nav-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+}
+
+.doc-nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.doc-nav-link {
+    display: block;
+    padding: 8px 12px;
+    font-family: 'Ruda', sans-serif;
+    font-size: 14px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.doc-nav-link:hover {
+    color: var(--text-primary);
+    border-left-color: var(--color-accent);
+    padding-left: 16px;
+}
+
+.doc-nav-link.active {
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    font-weight: 600;
+}
+
+/* Стили для оглавления (правая панель) */
+.doc-toc {
+    padding-left: 20px;
+}
+
+.doc-toc-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: 16px;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+}
+
+.doc-toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.doc-toc-list li {
+    margin-bottom: 8px;
+}
+
+.toc-link {
+    display: block;
+    padding: 4px 0;
+    font-family: 'Ruda', sans-serif;
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+    border-left: 2px solid transparent;
+    padding-left: 8px;
+}
+
+.toc-link:hover {
+    color: var(--text-primary);
+    border-left-color: var(--color-accent);
+}
+
+.toc-link.active {
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    font-weight: 500;
+}
+
+/* Вложенные уровни (h3, h4) */
+.toc-link.level-2 {
+    padding-left: 20px;
+}
+.toc-link.level-3 {
+    padding-left: 32px;
+}
+.toc-link.level-4 {
+    padding-left: 44px;
+}
+
+/* Адаптивность: на экранах меньше 1200px уменьшаем отступы */
+@media (max-width: 1200px) {
+    .doc-sidebar-left {
+        margin-left: 30px;
+    }
+    .doc-sidebar-right {
+        margin-right: 30px;
+    }
+    .document-container {
+        margin: 0 20px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .doc-sidebar-left {
+        flex-basis: 200px;
+    }
+    .doc-sidebar-right {
+        flex-basis: 220px;
+    }
+}
+
+/* Мобильная версия: все колонки в потоке, прокрутка страницы */
+@media (max-width: 768px) {
+    body.document-page {
+        overflow: auto !important;
+        height: auto !important;
+    }
+    .document-layout {
+        position: static;
+        flex-direction: column;
+        margin-top: 100px;
+        margin-bottom: 80px;
+        padding: 0 20px;
+        height: auto;
+        overflow: visible;
+    }
+    .doc-sidebar-left,
+    .doc-sidebar-right {
+        position: static;
+        width: 100%;
+        height: auto;
+        overflow-y: visible;
+        margin: 0 0 20px 0;
+        padding: 0;
+        border: none;
+    }
+    .doc-sidebar-right {
+        border-left: none;
+        padding-left: 0;
+    }
+    .doc-nav,
+    .doc-toc {
+        padding: 0;
+    }
+    .doc-toc {
+        border-left: none;
+    }
+    .document-container {
+        height: auto;
+        overflow-y: visible;
+        padding: 20px 0;
+        margin: 0;
+    }
+}
+/* Скрываем скроллбары у центральной области и правой панели, но оставляем прокрутку */
+.document-container,
+.doc-sidebar-right {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+}
+
+.document-container::-webkit-scrollbar,
+.doc-sidebar-right::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Opera */
+}

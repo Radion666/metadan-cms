@@ -1,0 +1,26 @@
+/* Russo One, regular (400) */
+@font-face {
+  font-family: 'Russo One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/russoone-regular.woff2') format('woff2');
+}
+
+/* Ruda, regular (400) */
+@font-face {
+  font-family: 'Ruda';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ruda-regular-1.woff2') format('woff2');
+}
+
+/* Ruda, bold (700) */
+@font-face {
+  font-family: 'Ruda';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/ruda-medium.woff2') format('woff2');
+}

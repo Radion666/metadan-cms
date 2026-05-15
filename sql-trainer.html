@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SQL Trainer — Конструктор баз данных | Metadan</title>
+    <meta name="description" content="Интерактивная песочница для проектирования БД, написания SQL-запросов и визуального редактирования данных.">
+    
+    <link rel="stylesheet" href="style/main.css">
+    <link rel="stylesheet" href="style/mobile.css">
+    <link rel="stylesheet" href="style/fonts.css">
+    <link rel="stylesheet" href="style/sql-trainer.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+</head>
+<body class="theme-light">
+    <header class="sql-header fixed top-0 left-0 w-full z-50 flex items-center justify-between px-6 md:px-8">
+        <div class="logo">
+            <img src="svg/logo_vertical.svg" alt="METADAN" width="48" height="28">
+        </div>
+        <div class="text-center">
+            <h6 class="text-[10px] md:text-[12px] tracking-wider font-bold opacity-70">SQL КОНСТРУКТОР</h6>
+        </div>
+      
+    </header>
+
+    <main class="sql-main">
+        <div class="sql-grid">
+            <!-- 1) Define Database Structure -->
+            <div class="sql-cell cell-dbml">
+                <div class="card-sql h-full">
+                    <div class="card-sql-header">
+                        <h3 class="flex items-center gap-2 text-sm font-bold"><span class="text-[var(--color-accent)]">📐</span> Define Database Structure</h3>
+                        <button id="applySchemaBtn" class="btn-sql">⚡ Apply Schema</button>
+                    </div>
+                    <div class="card-sql-content flex-grow">
+                        <textarea id="dbmlEditor" class="dbml-editor" spellcheck="false">// Use DBML to define your database structure
+Table users {
+  id integer [primary key]
+  username varchar(50)
+  role varchar(50)
+  age integer
+}
+Table posts {
+  id integer [primary key]
+  title varchar(50)
+  body text
+  user_id integer
+  status varchar(50)
+}
+Ref: posts.user_id > users.id</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2) Define Data (с кнопкой Fill demo data в хедере) -->
+            <div class="sql-cell cell-data">
+                <div class="card-sql h-full">
+                    <div class="card-sql-header">
+                        <h3 class="flex items-center gap-2 text-sm font-bold"><span class="text-[var(--color-accent)]">📊</span> Define Data</h3>
+                        <div class="flex items-center gap-2">
+                            <span class="status-badge" id="dataStatus">✔️ editable tables</span>
+                            <button id="runQueryBtn" class="btn-sql">Fill demo data</button>
+                        </div>
+                    </div>
+                    <div class="card-sql-content p-0 flex-grow overflow-hidden">
+                        <div id="dataTablesContainer" class="data-tables-container h-full overflow-y-auto">
+                            <div class="text-center text-[var(--text-secondary)] py-8">✨ Apply schema to see table editors</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3) Write SQL Query -->
+            <div class="sql-cell cell-sql">
+                <div class="card-sql h-full">
+                    <div class="card-sql-header">
+                        <h3 class="flex items-center gap-2 text-sm font-bold"><span class="text-[var(--color-accent)]">✍️</span> Write SQL Query</h3>
+                        <button id="runQueryBtn" class="btn-sql">▶ Run</button>
+                    </div>
+                    <div class="card-sql-content flex-grow">
+                        <textarea id="sqlQueryEditor" class="sql-editor" spellcheck="false">-- Get all users and related posts
+SELECT u.id, u.username, u.role, p.title, p.body
+FROM users u
+LEFT JOIN posts p ON u.id = p.user_id;</textarea>
+                        <!-- Убрана строка ⏳ Ready -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4) Query Result -->
+            <div class="sql-cell cell-result">
+                <div class="card-sql h-full">
+                    <div class="card-sql-header">
+                        <h3 class="flex items-center gap-2 text-sm font-bold"><span class="text-[var(--color-accent)]">📋</span> Query Result</h3>
+                        <span id="queryTime" class="query-stats">— ms</span>
+                        <button id="runQueryBtn" class="btn-sql">▶ DOWNLOAD</button>
+                    </div>
+                    <div class="card-sql-content flex-grow overflow-auto">
+                        <div id="queryResultContainer" class="overflow-x-auto">
+                            <div class="text-[var(--text-secondary)] p-4 text-center">▶ Run SQL to see results</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="sql-footer py-3 px-6 md:px-8 text-center text-xs text-[var(--text-secondary)] border-t border-[var(--border-color)]">
+        © <script>document.write(new Date().getFullYear())</script> LLC Corvin Group
+    </footer>
+
+    <script src="js/modal.js"></script>
+    <script src="js/modal-chat.js"></script>
+    <script src="js/sql-trainer.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Документ | Metadan.ru</title>
+    <link rel="stylesheet" href="style/main.css">
+    <link rel="stylesheet" href="style/documents.css">
+    <link rel="stylesheet" href="style/fonts.css">
+    <!--<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Ruda:wght@400;700&display=swap"
+        rel="stylesheet">-->
+    <link rel="icon" type="image/svg+xml" href="/svg/logo_for_favicon.svg">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="document-page theme-light">
+    <header class="header flex items-center">
+        <div class="w-1/3">
+            <div class="logo">
+                <img src="svg/logo_vertical_dark1.svg" alt="METADAN" width="62" height="37">
+            </div>
+        </div>
+        <div class="w-1/3 text-center">
+            <h6 class="header-title text-[12px]">КОНСТРУКТОРСКОЕ БЮРО</h6>
+        </div>
+        <div class="w-1/3 flex justify-end">
+            <button class="btn btn-sys" onclick="window.location.href='/'">ОБСУДИТЬ ПРОЕКТ</button>
+        </div>
+    </header>
+
+    <div class="document-layout">
+        <!-- Левая навигация по документам -->
+        <aside class="doc-sidebar-left">
+            <nav class="doc-nav">
+                <h3 class="doc-nav-title">Документы</h3>
+                <ul class="doc-nav-list">
+                    <li><a href="?doc=terms" class="doc-nav-link" data-doc="terms">Пользовательское соглашение</a></li>
+                    <li><a href="?doc=privacy" class="doc-nav-link" data-doc="privacy">Политика конфиденциальности</a></li>
+                    <li><a href="?doc=legal" class="doc-nav-link" data-doc="legal">Юридическая информация</a></li>
+                    <!-- При необходимости добавьте другие документы -->
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Центральная область с содержимым документа -->
+        <main class="document-container" id="document-content">
+            <div class="loading">Загрузка документа...</div>
+        </main>
+
+        <!-- Правая навигация по оглавлению -->
+        <aside class="doc-sidebar-right">
+            <div class="doc-toc">
+                <ul class="doc-toc-list" id="toc-list">
+                    <!-- оглавление будет заполнено динамически -->
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="footer flex items-center">
+        <div class="w-1/2 flex gap-4"></div>
+        <div class="w-1/2 flex justify-end">
+            <span>© 2026 LLC Corvin Group</span>
+        </div>
+    </footer>
+
+    <script src="js/document-loader.js"></script>
+</body>
+
+</html>

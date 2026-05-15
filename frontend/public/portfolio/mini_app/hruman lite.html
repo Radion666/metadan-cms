@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализатор текучки кадров</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Анализатор текучки кадров</h1>
+            <p class="text-gray-600">Быстрый инструмент для анализа текучки по отделам</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Панель ввода данных -->
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-xl font-semibold mb-4">Ввод данных</h2>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Отдел</label>
+                    <input type="text" id="departmentInput" placeholder="Название отдела" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Количество сотрудников</label>
+                    <input type="number" id="employeesInput" placeholder="0" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Уволенные сотрудники</label>
+                    <input type="number" id="dismissedInput" placeholder="0" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Период (месяцев)</label>
+                    <input type="number" id="periodInput" value="12" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <button id="addDepartment" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors">
+                    Добавить отдел
+                </button>
+                
+                <button id="resetData" class="w-full mt-2 bg-gray-200 text-gray-800 py-2 px-4 rounded-md hover:bg-gray-300 transition-colors">
+                    Сбросить данные
+                </button>
+            </div>
+            
+            <!-- Визуализация данных -->
+            <div class="bg-white p-6 rounded-xl shadow-md lg:col-span-2">
+                <h2 class="text-xl font-semibold mb-4">Анализ текучки</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-sm text-blue-700">Общая текучка</p>
+                        <p id="totalTurnover" class="text-2xl font-bold text-blue-800">0%</p>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <p class="text-sm text-yellow-700">Самый высокий показатель</p>
+                        <p id="highestTurnover" class="text-2xl font-bold text-yellow-800">-</p>
+                    </div>
+                    
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <p class="text-sm text-green-700">Самый низкий показатель</p>
+                        <p id="lowestTurnover" class="text-2xl font-bold text-green-800">-</p>
+                    </div>
+                </div>
+                
+                <div class="h-64">
+                    <canvas id="turnoverChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Таблица данных -->
+        <div class="bg-white p-6 rounded-xl shadow-md mt-6">
+            <h2 class="text-xl font-semibold mb-4">Данные по отделам</h2>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Отдел</th>
+                            <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Сотрудники</th>
+                            <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Уволенные</th>
+                            <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Период (мес.)</th>
+                            <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Текучка (%)</th>
+                            <th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="departmentsTable" class="bg-white divide-y divide-gray-200">
+                        <!-- Данные будут добавляться динамически -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="emptyState" class="text-center py-8 text-gray-500">
+                <p>Добавьте данные по отделам для анализа текучки</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Хранилище данных
+        let departments = [];
+        
+        // Элементы DOM
+        const departmentInput = document.getElementById('departmentInput');
+        const employeesInput = document.getElementById('employeesInput');
+        const dismissedInput = document.getElementById('dismissedInput');
+        const periodInput = document.getElementById('periodInput');
+        const addDepartmentBtn = document.getElementById('addDepartment');
+        const resetDataBtn = document.getElementById('resetData');
+        const departmentsTable = document.getElementById('departmentsTable');
+        const emptyState = document.getElementById('emptyState');
+        const totalTurnover = document.getElementById('totalTurnover');
+        const highestTurnover = document.getElementById('highestTurnover');
+        const lowestTurnover = document.getElementById('lowestTurnover');
+        
+        // Инициализация графика
+        const ctx = document.getElementById('turnoverChart').getContext('2d');
+        let turnoverChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Текучка (%)',
+                    data: [],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(255, 159, 64, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(201, 203, 207, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgb(54, 162, 235)',
+                        'rgb(255, 99, 132)',
+                        'rgb(75, 192, 192)',
+                        'rgb(255, 159, 64)',
+                        'rgb(153, 102, 255)',
+                        'rgb(201, 203, 207)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Текучка (%)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Текучка: ${context.parsed.y.toFixed(2)}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Функция расчета текучки
+        function calculateTurnover(employees, dismissed, period) {
+            // Формула: (количество уволенных / среднее количество сотрудников) * (12 / период в месяцах) * 100
+            const avgEmployees = employees;
+            const annualizedRate = (dismissed / avgEmployees) * (12 / period) * 100;
+            return annualizedRate;
+        }
+        
+        // Функция добавления отдела
+        function addDepartment() {
+            const department = departmentInput.value.trim();
+            const employees = parseInt(employeesInput.value);
+            const dismissed = parseInt(dismissedInput.value);
+            const period = parseInt(periodInput.value);
+            
+            if (!department || isNaN(employees) || isNaN(dismissed) || isNaN(period)) {
+                alert('Пожалуйста, заполните все поля корректными данными');
+                return;
+            }
+            
+            if (employees <= 0 || dismissed < 0 || period <= 0) {
+                alert('Количество сотрудников и период должны быть больше 0, уволенные не могут быть отрицательными');
+                return;
+            }
+            
+            if (dismissed > employees) {
+                alert('Количество уволенных не может превышать общее количество сотрудников');
+                return;
+            }
+            
+            const turnoverRate = calculateTurnover(employees, dismissed, period);
+            
+            departments.push({
+                id: Date.now(),
+                name: department,
+                employees: employees,
+                dismissed: dismissed,
+                period: period,
+                turnover: turnoverRate
+            });
+            
+            updateUI();
+            clearInputs();
+        }
+        
+        // Функция удаления отдела
+        function removeDepartment(id) {
+            departments = departments.filter(dept => dept.id !== id);
+            updateUI();
+        }
+        
+        // Функция обновления интерфейса
+        function updateUI() {
+            // Обновляем таблицу
+            if (departments.length > 0) {
+                emptyState.style.display = 'none';
+                departmentsTable.innerHTML = '';
+                
+                departments.forEach(dept => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${dept.name}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${dept.employees}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${dept.dismissed}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${dept.period}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium ${getTurnoverColor(dept.turnover)}">${dept.turnover.toFixed(2)}%</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
+                            <button onclick="removeDepartment(${dept.id})" class="text-red-600 hover:text-red-900">Удалить</button>
+                        </td>
+                    `;
+                    departmentsTable.appendChild(row);
+                });
+            } else {
+                emptyState.style.display = 'block';
+                departmentsTable.innerHTML = '';
+            }
+            
+            // Обновляем метрики
+            updateMetrics();
+            
+            // Обновляем график
+            updateChart();
+        }
+        
+        // Функция обновления метрик
+        function updateMetrics() {
+            if (departments.length === 0) {
+                totalTurnover.textContent = '0%';
+                highestTurnover.textContent = '-';
+                lowestTurnover.textContent = '-';
+                return;
+            }
+            
+            // Общая текучка (среднее значение)
+            const total = departments.reduce((sum, dept) => sum + dept.turnover, 0) / departments.length;
+            totalTurnover.textContent = `${total.toFixed(2)}%`;
+            
+            // Самый высокий показатель
+            const highest = Math.max(...departments.map(dept => dept.turnover));
+            const highestDept = departments.find(dept => dept.turnover === highest);
+            highestTurnover.textContent = `${highestDept.name}: ${highest.toFixed(2)}%`;
+            
+            // Самый низкий показатель
+            const lowest = Math.min(...departments.map(dept => dept.turnover));
+            const lowestDept = departments.find(dept => dept.turnover === lowest);
+            lowestTurnover.textContent = `${lowestDept.name}: ${lowest.toFixed(2)}%`;
+        }
+        
+        // Функция обновления графика
+        function updateChart() {
+            turnoverChart.data.labels = departments.map(dept => dept.name);
+            turnoverChart.data.datasets[0].data = departments.map(dept => dept.turnover);
+            turnoverChart.update();
+        }
+        
+        // Функция получения цвета для показателя текучки
+        function getTurnoverColor(turnover) {
+            if (turnover < 5) return 'text-green-600';
+            if (turnover < 15) return 'text-yellow-600';
+            return 'text-red-600';
+        }
+        
+        // Функция очистки полей ввода
+        function clearInputs() {
+            departmentInput.value = '';
+            employeesInput.value = '';
+            dismissedInput.value = '';
+            periodInput.value = '12';
+            departmentInput.focus();
+        }
+        
+        // Функция сброса данных
+        function resetData() {
+            if (confirm('Вы уверены, что хотите удалить все данные?')) {
+                departments = [];
+                updateUI();
+            }
+        }
+        
+        // Обработчики событий
+        addDepartmentBtn.addEventListener('click', addDepartment);
+        resetDataBtn.addEventListener('click', resetData);
+        
+        // Добавление отдела по нажатию Enter
+        departmentInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addDepartment();
+        });
+        
+        employeesInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addDepartment();
+        });
+        
+        dismissedInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addDepartment();
+        });
+        
+        // Инициализация интерфейса
+        updateUI();
+    </script>
+</body>
+</html>

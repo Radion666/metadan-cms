@@ -1,0 +1,306 @@
+/* mobile.css — полная адаптация под мобильные устройства
+   Вертикальный лендинг, нижнее меню, бургер, оптимизация контента
+*/
+
+/* Базовые стили для мобильных (все правила только для экранов ≤768px) */
+@media (max-width: 768px) {
+    /* ---------- Глобальные ---------- */
+    html, body {
+        min-width: 360px;
+        overflow-x: hidden;
+    }
+
+    /* Заголовки */
+    h1 {
+        font-size: 2.5rem !important;
+        line-height: 1.2 !important;
+    }
+    h2 {
+        font-size: 2rem !important;
+    }
+    h3 {
+        font-size: 1.5rem !important;
+    }
+    h6, .header-title {
+        font-size: 0.8rem !important;
+    }
+
+    /* ---------- Шапка (header) ---------- */
+    .header, .footer {
+        height: 70px;
+        padding: 20px 20px 0 !important;
+    }
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--bg-primary) !important; /* плотный фон для читаемости */
+        backdrop-filter: blur(10px);
+        background-color: rgba(0,0,0,0.85) !important;
+    }
+    body.theme-light .header {
+        background-color: rgba(255,255,255,0.95) !important;
+    }
+    /* Левая колонка (лого) */
+    .header > div:first-child {
+        width: auto;
+        flex-shrink: 0;
+    }
+    /* Центральная колонка (надпись) — прижимается вправо */
+    .header > div:nth-child(2) {
+        width: auto;
+        margin-left: auto;
+        text-align: right;
+    }
+    /* Правая колонка — теперь здесь будет бургер, а кнопка скрыта */
+    .header > div:last-child {
+        width: auto;
+        display: flex;
+        justify-content: flex-end;
+    }
+    /* Обычную кнопку скрываем, показываем бургер */
+    .header .btn-sys {
+        display: none;
+    }
+    .header .burger-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        cursor: pointer;
+        padding: 8px;
+    }
+    .header .burger-btn svg {
+        width: 24px;
+        height: 24px;
+        stroke: currentColor;
+        stroke-width: 2;
+    }
+    /* Надпись "КОНСТРУКТОРСКОЕ БЮРО" показываем и делаем читаемой */
+    .header-title {
+        display: block !important;
+        font-size: 12px !important;
+        white-space: nowrap;
+        color: var(--text-primary);
+    }
+    .header .text-center {
+        text-align: right;
+        width: auto;
+    }
+
+    /* ---------- Отключаем горизонтальный Swiper, делаем вертикальные блоки ---------- */
+    .swiper,
+    .swiper-wrapper {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        transform: none !important;
+    }
+    .swiper-slide {
+        display: block !important;
+        height: auto !important;
+        min-height: 100vh;
+        margin-bottom: 0;
+        position: relative;
+        overflow: hidden;
+    }
+    .swiper-slide .slide-content {
+    opacity: 1 !important;
+    transform: none !important;
+    height: auto !important;
+    min-height: calc(100vh - 70px - 60px) !important; /* 70px хедер + 60px таббар */
+    padding: 20px !important;
+    max-width: 100% !important;
+    width: 100%;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center !important;  /* вертикальное центрирование */
+    align-items: flex-start !important;  /* текст по левому краю (как на десктопе) */
+    box-sizing: border-box;
+    margin: 0 auto;
+}
+
+    /* Скрываем элементы навигации Swiper */
+    .swiper-pagination,
+    .swiper-button-next,
+    .swiper-button-prev {
+        display: none !important;
+    }
+
+    /* ---------- Нижнее таббар-меню (как в приложении) ---------- */
+    .mobile-tabbar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: var(--bg-primary);
+        backdrop-filter: blur(20px);
+        background-color: rgba(0,0,0,0.85);
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-around;
+        padding: 8px 12px 12px;
+        z-index: 200;
+    }
+    body.theme-light .mobile-tabbar {
+        background-color: rgba(255,255,255,0.95);
+    }
+    .tabbar-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        font-size: 10px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    .tabbar-item.active {
+        color: var(--color-accent);
+    }
+    .tabbar-item svg {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        fill: none;
+    }
+
+    /* ---------- Бургер-меню (выезжающее справа) ---------- */
+    .burger-menu {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 80%;
+        max-width: 320px;
+        height: 100%;
+        background: var(--bg-primary);
+        backdrop-filter: blur(20px);
+        background-color: rgba(0,0,0,0.95);
+        z-index: 1000;
+        transition: right 0.3s ease;
+        padding: 20px;
+        box-shadow: -2px 0 10px rgba(0,0,0,0.3);
+        display: flex;
+        flex-direction: column;
+    }
+    body.theme-light .burger-menu {
+        background-color: rgba(255,255,255,0.98);
+    }
+    .burger-menu.open {
+        right: 0;
+    }
+    .burger-menu-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .burger-menu-header button {
+        background: none;
+        border: none;
+        font-size: 28px;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+    .burger-menu ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .burger-menu li {
+        margin-bottom: 20px;
+    }
+    .burger-menu a {
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 18px;
+        display: block;
+        padding: 8px 0;
+    }
+    .burger-menu hr {
+        margin: 20px 0;
+        border-color: var(--border-color);
+    }
+
+    /* ---------- Кнопки и формы ---------- */
+    .btn-group {
+        flex-direction: column;
+        gap: 10px !important;
+        width: 100%;
+    }
+    .btn {
+        width: 100%;
+        white-space: nowrap;
+        padding: 12px 16px !important;
+    }
+
+    /* ---------- Аккордеон услуг (описание скрыто, раскрывается по клику) ---------- */
+    .services-accordion {
+        padding-top: 20px !important;
+    }
+    .service-title {
+        font-size: 1.5rem !important;
+        padding-right: 40px;
+    }
+    .service-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease;
+    }
+    .service-content.active {
+        max-height: 800px; /* достаточно для раскрытия */
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    /* Иконки услуг увеличиваем для удобства */
+    .service-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    /* ---------- Портфолио и другие блоки ---------- */
+    .portfolio-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .ml-16 {
+        margin-left: 0 !important;
+        margin-top: 30px;
+    }
+
+    /* ---------- Скрываем десктопную навигацию справа ---------- */
+    nav.fixed {
+        display: none;
+    }
+
+    /* ---------- Сайдбары (если есть) ---------- */
+    .sidebar-inner {
+        padding: 0 20px !important;
+    }
+    .sidebar-header {
+        left: 20px !important;
+        width: calc(100% - 40px) !important;
+    }
+    .sidebar-close {
+        right: 20px !important;
+    }
+
+    /* ---------- Дополнительно: улучшаем читаемость текста на мобилке ---------- */
+    .text-readable {
+        text-shadow: none; /* убираем тяжёлую тень, она не нужна на простом фоне */
+    }
+    /* Мобильный canvas — фон, не должен мешать контенту */
+    .canvas-effect.mobile-only {
+        z-index: 0;
+    }
+    .slide-content {
+        z-index: 2;
+        position: relative;
+    }
+}

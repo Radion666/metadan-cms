@@ -1,0 +1,76 @@
+# По умолчанию ЗАПРЕЩАЕМ всем
+User-agent: *
+Disallow: /
+
+# --- БЕЛЫЙ СПИСОК: Разрешаем только этим ботам ---
+# Поисковики
+User-agent: Googlebot
+Allow: /
+User-agent: YandexBot
+Allow: /
+User-agent: bingbot
+Allow: /
+User-agent: DuckDuckBot
+Allow: /
+User-agent: Baiduspider
+Allow: /
+
+# ИИ-боты и краулеры соцсетей (которые ты хочешь пускать)
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Google-NotebookLM
+Allow: /
+User-agent: meta-externalagent
+Allow: /
+User-agent: Meta-ExternalFetcher
+Allow: /
+User-agent: FacebookBot
+Allow: /
+User-agent: Applebot
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: Amazonbot
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: cohere-ai
+Allow: /
+User-agent: MistralAI-User
+Allow: /
+User-agent: DuckAssistBot
+Allow: /
+User-agent: DeepSeekBot
+Allow: /
+User-agent: DeepSeek-Crawler
+Allow: /
+
+# SEO-инструменты (если хочешь пускать Ahrefs/Semrush — оставь, если нет — удали эти строки)
+User-agent: AhrefsBot
+Allow: /
+User-agent: SemrushBot
+Allow: /
+
+# Закрываем технические папки (работает для всех, даже для белого списка, т.к. конкретный запрет приоритетнее)
+Disallow: /cgi-bin/
+Disallow: /tmp/
+Disallow: /private/
+Disallow: /admin/
+
+Sitemap: https://metadan.ru/sitemap.xml

@@ -1,0 +1,277 @@
+/* modal.css - универсальное модальное окно, выезжающее справа */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.modal.modal--open {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.modal__overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    z-index: 999;
+    display: none;
+}
+
+.modal.modal--open .modal__overlay {
+    display: block;
+}
+
+/* Контейнер модалки с отступами и скруглением */
+.modal__wrapper {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    bottom: 20px;
+    width: 100%;
+    max-width: 420px;
+    z-index: 1001;
+    pointer-events: none;
+}
+
+.modal.modal--open .modal__wrapper {
+    pointer-events: auto;
+}
+
+.modal__container {
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15), 0 8px 20px rgba(0, 0, 0, 0.1);
+    transform: translateX(calc(100% + 20px));
+    transition: transform 0.9s cubic-bezier(0.2, 0.95, 0.4, 1.05);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal.modal--open .modal__container {
+    transform: translateX(0);
+}
+
+/* Внутренние отступы */
+.modal__header {
+    padding: 24px 24px 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+    flex-shrink: 0;
+}
+
+.modal__title {
+    font-family: 'Russo One', sans-serif;
+    font-size: 24px;
+    color: #202020;
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+/* Крестик: без фона, без тряски, только поворот и цвет */
+.modal__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal__close svg {
+    width: 20px;
+    height: 20px;
+    stroke: #202020;
+    stroke-width: 2;
+    transition: stroke 0.25s ease, transform 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+
+.modal__close:hover svg {
+    stroke: var(--color-accent, #ffd500);
+    transform: scale(1.15);
+}
+
+.modal__close:active svg {
+    transform: scale(0.95);
+}
+
+.modal__body {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    color: #202020;
+    font-family: 'Ruda', sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* Стили для плейсхолдера */
+.modal__placeholder {
+    text-align: center;
+    padding: 40px 20px;
+    background: #f8f8f8;
+    border-radius: 16px;
+    margin-top: 20px;
+}
+
+.modal__placeholder svg {
+    width: 48px;
+    height: 48px;
+    stroke: var(--color-accent, #ffd500);
+    margin-bottom: 16px;
+}
+
+.modal__placeholder p {
+    margin: 8px 0;
+    color: #4a4a4a;
+}
+
+.modal__placeholder .soon {
+    font-family: 'Russo One', sans-serif;
+    font-size: 14px;
+    color: var(--color-accent, #ffd500);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Адаптив */
+@media (max-width: 640px) {
+    .modal__wrapper {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        max-width: 100%;
+    }
+    
+    .modal__container {
+        border-radius: 0;
+    }
+    
+    .modal__title {
+        font-size: 20px;
+    }
+    
+    .modal__header {
+        padding: 20px 20px 0 20px;
+    }
+    
+    .modal__body {
+        padding: 20px;
+    }
+}
+
+/* Анимация содержимого при открытии */
+.modal__body > * {
+    animation: fadeSlideUp 0.3s ease-out 0.1s both;
+}
+
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Стили чата */
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f9f9f9;
+}
+
+.message {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.message.bot {
+    background: #e4e4e4;
+    color: #1a1a1a;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.message.user {
+    background: var(--color-accent, #ffd500);
+    color: #1a1a1a;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-input-area {
+    display: flex;
+    padding: 16px 20px 20px;
+    background: white;
+    border-top: 1px solid #eee;
+    gap: 10px;
+}
+
+#chatInput {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 24px;
+    font-family: 'Ruda', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+}
+
+#chatInput:focus {
+    border-color: var(--color-accent);
+}
+
+#chatSendBtn {
+    background: var(--color-accent);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: transform 0.1s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#chatSendBtn:hover {
+    background: #e6c200;
+    transform: scale(1.02);
+}
+
+#chatSendBtn:active {
+    transform: scale(0.96);
+}

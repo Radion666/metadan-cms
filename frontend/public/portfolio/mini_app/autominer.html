@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Улучшенный Сапер</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .settings-panel {
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .setting-group {
+            margin-bottom: 15px;
+        }
+        
+        .setting-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .game-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .control-panel {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .info-panel {
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .board-container {
+            overflow: auto;
+            max-width: 100%;
+            margin-bottom: 20px;
+            border: 2px solid #333;
+        }
+        
+        .board {
+            display: grid;
+            gap: 1px;
+            background-color: #ddd;
+        }
+        
+        .cell {
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .cell.revealed {
+            background-color: #f0f0f0;
+        }
+        
+        .cell.mine {
+            background-color: #ffcccc;
+        }
+        
+        .cell.flagged {
+            background-color: #ffeb3b;
+        }
+        
+        .cell.focused {
+            box-shadow: 0 0 5px 2px rgba(0, 0, 255, 0.5);
+        }
+        
+        .robot-thinking {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            max-width: 600px;
+            text-align: center;
+        }
+        
+        .preset-btn {
+            background-color: #2196F3;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .preset-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        .analysis-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            max-width: 600px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Сапер с анализом и обучением</h1>
+    
+    <div class="settings-panel" id="settings-panel">
+        <div class="setting-group">
+            <label>Выберите уровень сложности:</label>
+            <div>
+                <button class="preset-btn" data-preset="beginner">Новичок (9×9, 10 мин)</button>
+                <button class="preset-btn" data-preset="intermediate">Средний (16×16, 40 мин)</button>
+                <button class="preset-btn" data-preset="expert">Эксперт (30×16, 99 мин)</button>
+                <button class="preset-btn" data-preset="custom">Свои настройки</button>
+            </div>
+        </div>
+        
+        <div class="setting-group">
+            <label>Размер поля (ширина × высота):</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="cols-input" min="5" max="100" value="30" style="flex: 1;">
+                <span>×</span>
+                <input type="number" id="rows-input" min="5" max="60" value="16" style="flex: 1;">
+            </div>
+        </div>
+        
+        <div class="setting-group">
+            <label>Количество мин:</label>
+            <input type="number" id="mines-input" min="1" max="999" value="99">
+        </div>
+        
+        <div class="setting-group">
+            <label>Скорость робота:</label>
+            <select id="speed-select">
+                <option value="1000">Медленная (1 сек/ход)</option>
+                <option value="500" selected>Средняя (0.5 сек/ход)</option>
+                <option value="200">Быстрая (0.2 сек/ход)</option>
+                <option value="50">Очень быстрая (0.05 сек/ход)</option>
+                <option value="0">Максимальная (без задержки)</option>
+            </select>
+        </div>
+        
+        <div class="setting-group">
+            <label>Стратегия робота:</label>
+            <select id="strategy-select">
+                <option value="safe">Осторожная (минимум риска)</option>
+                <option value="balanced" selected>Сбалансированная</option>
+                <option value="aggressive">Агрессивная (максимум скорости)</option>
+                <option value="adaptive">Адаптивная (на основе статистики)</option>
+            </select>
+        </div>
+        
+        <button id="start-game-btn" style="width: 100%; padding: 10px; font-size: 16px;">Начать игру</button>
+    </div>
+    
+    <div class="game-container" id="game-container">
+        <div class="control-panel">
+            <button id="restart-btn">Новая игра</button>
+            <button id="change-settings-btn">Изменить настройки</button>
+        </div>
+        <div class="info-panel">
+            Размер: <span id="size-display">30×16</span> | 
+            Мины: <span id="mines-count">99</span> | 
+            Открыто: <span id="opened-count">0</span> | 
+            Флаги: <span id="flags-count">0</span>
+        </div>
+        <div class="board-container">
+            <div class="board" id="board"></div>
+        </div>
+        <div class="robot-thinking" id="robot-thinking">
+            Готов к началу игры...
+        </div>
+        <div class="analysis-panel" id="analysis-panel" style="display: none;">
+            <h3>Анализ игры</h3>
+            <div id="game-stats"></div>
+        </div>
+    </div>
+<script>
+    // Настройки по умолчанию
+    let ROWS = 16;
+    let COLS = 30;
+    let MINES = 99;
+    let ROBOT_DELAY = 500;
+    
+    // Состояние игры
+    let board = [];
+    let revealed = [];
+    let flagged = [];
+    let mines = [];
+    let gameOver = false;
+    let robotActive = false;
+    let gameStarted = false;
+    let firstClick = true;
+    
+    // Элементы DOM
+    const boardElement = document.getElementById('board');
+    const robotThinkingElement = document.getElementById('robot-thinking');
+    const startGameBtn = document.getElementById('start-game-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const changeSettingsBtn = document.getElementById('change-settings-btn');
+    const settingsPanel = document.getElementById('settings-panel');
+    const gameContainer = document.getElementById('game-container');
+    const colsInput = document.getElementById('cols-input');
+    const rowsInput = document.getElementById('rows-input');
+    const minesInput = document.getElementById('mines-input');
+    const speedSelect = document.getElementById('speed-select');
+    const strategySelect = document.getElementById('strategy-select');
+    const sizeDisplay = document.getElementById('size-display');
+    const minesCount = document.getElementById('mines-count');
+    const openedCount = document.getElementById('opened-count');
+    const flagsCount = document.getElementById('flags-count');
+
+    // Инициализация при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        initGame();
+        setupEventListeners();
+    });
+
+    function setupEventListeners() {
+        // Кнопки предустановок
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const preset = this.dataset.preset;
+                switch(preset) {
+                    case 'beginner':
+                        colsInput.value = 9;
+                        rowsInput.value = 9;
+                        minesInput.value = 10;
+                        break;
+                    case 'intermediate':
+                        colsInput.value = 16;
+                        rowsInput.value = 16;
+                        minesInput.value = 40;
+                        break;
+                    case 'expert':
+                        colsInput.value = 30;
+                        rowsInput.value = 16;
+                        minesInput.value = 99;
+                        break;
+                    case 'custom':
+                        // Оставляем текущие значения
+                        break;
+                }
+            });
+        });
+
+        // Кнопка начала игры
+        startGameBtn.addEventListener('click', function() {
+            // Обновляем настройки
+            COLS = parseInt(colsInput.value);
+            ROWS = parseInt(rowsInput.value);
+            MINES = parseInt(minesInput.value);
+            ROBOT_DELAY = parseInt(speedSelect.value);
+            
+            // Проверка на валидность
+            if (MINES >= COLS * ROWS) {
+                alert('Количество мин не может быть больше или равно количеству клеток!');
+                return;
+            }
+            
+            // Обновляем отображение
+            sizeDisplay.textContent = `${COLS}×${ROWS}`;
+            minesCount.textContent = MINES;
+            
+            // Переключаем панели
+            settingsPanel.style.display = 'none';
+            gameContainer.style.display = 'flex';
+            
+            initGame();
+        });
+
+        // Кнопка рестарта
+        restartBtn.addEventListener('click', initGame);
+        
+        // Кнопка изменения настроек
+        changeSettingsBtn.addEventListener('click', function() {
+            gameContainer.style.display = 'none';
+            settingsPanel.style.display = 'block';
+        });
+    }
+
+    // Оптимизированный алгоритм для робота
+    class MinesweeperSolver {
+        getNextMove() {
+            // 1. Проверить безопасные клетки вокруг флагов
+            const safeMove = this.findSafeMove();
+            if (safeMove) return { ...safeMove, type: 'reveal', reason: "Безопасная клетка" };
+            
+            // 2. Найти очевидные мины
+            const mineMove = this.findObviousMine();
+            if (mineMove) return { ...mineMove, type: 'flag', reason: "Очевидная мина" };
+            
+            // 3. Если ничего не найдено, случайный ход
+            const randomMove = this.getRandomCell();
+            return randomMove ? { ...randomMove, type: 'reveal', reason: "Случайный выбор" } : null;
+        }
+        
+        findSafeMove() {
+            // Проверка безопасных клеток вокруг чисел
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (revealed[r][c] && board[r][c] > 0) {
+                        const hidden = this.getHiddenAround(r, c);
+                        const flags = this.countFlagsAround(r, c);
+                        
+                        // Если все мины уже помечены, остальные клетки безопасны
+                        if (flags >= board[r][c] && hidden.length > 0) {
+                            return { row: hidden[0][0], col: hidden[0][1] };
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        
+        findObviousMine() {
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (revealed[r][c] && board[r][c] > 0) {
+                        const hidden = this.getHiddenAround(r, c);
+                        const remainingMines = board[r][c] - this.countFlagsAround(r, c);
+                        
+                        if (hidden.length === remainingMines && hidden.length > 0) {
+                            return { row: hidden[0][0], col: hidden[0][1] };
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        
+        getRandomCell() {
+            const hiddenCells = [];
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (!revealed[r][c] && !flagged[r][c]) {
+                        hiddenCells.push({ row: r, col: c });
+                    }
+                }
+            }
+            return hiddenCells.length > 0 ? 
+                hiddenCells[Math.floor(Math.random() * hiddenCells.length)] : 
+                null;
+        }
+        
+        // Вспомогательные методы
+        getNeighbors(row, col) {
+            const neighbors = [];
+            for (let r = Math.max(0, row-1); r <= Math.min(ROWS-1, row+1); r++) {
+                for (let c = Math.max(0, col-1); c <= Math.min(COLS-1, col+1); c++) {
+                    if (r !== row || c !== col) neighbors.push([r, c]);
+                }
+            }
+            return neighbors;
+        }
+        
+        getHiddenAround(row, col) {
+            return this.getNeighbors(row, col).filter(([r, c]) => 
+                !revealed[r][c] && !flagged[r][c]
+            );
+        }
+        
+        countFlagsAround(row, col) {
+            return this.getNeighbors(row, col).filter(([r, c]) => 
+                flagged[r][c]
+            ).length;
+        }
+    }
+
+    // Инициализация игры
+    function initGame() {
+        board = Array(ROWS).fill().map(() => Array(COLS).fill(0));
+        revealed = Array(ROWS).fill().map(() => Array(COLS).fill(false));
+        flagged = Array(ROWS).fill().map(() => Array(COLS).fill(false));
+        mines = [];
+        gameOver = false;
+        robotActive = false;
+        gameStarted = false;
+        firstClick = true;
+        
+        // Сброс счетчиков
+        openedCount.textContent = '0';
+        flagsCount.textContent = '0';
+        
+        renderBoard();
+        robotThinkingElement.textContent = "Нажмите на любую клетку, чтобы начать...";
+    }
+
+    // Генерация поля после первого хода
+    function generateBoard(firstRow, firstCol) {
+        const safeZone = [...getNeighbors(firstRow, firstCol), [firstRow, firstCol].toString()];
+        
+        let positions = [];
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                if (!safeZone.includes([r, c].toString())) {
+                    positions.push([r, c]);
+                }
+            }
+        }
+        
+        // Проверка, что мин не больше, чем доступных клеток
+        const maxMines = positions.length;
+        if (MINES > maxMines) {
+            MINES = maxMines;
+            minesInput.value = MINES;
+            minesCount.textContent = MINES;
+        }
+        
+        mines = shuffleArray(positions).slice(0, MINES).map(pos => pos.toString());
+        
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                board[r][c] = mines.includes([r, c].toString()) ? -1 : countAdjacentMines(r, c);
+            }
+        }
+        
+        gameStarted = true;
+    }
+
+    // Основные игровые функции
+    function revealCell(row, col) {
+        if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return;
+        if (revealed[row][col] || flagged[row][col]) return;
+        
+        revealed[row][col] = true;
+        updateCounters();
+        
+        if (board[row][col] === -1) {
+            gameOver = true;
+            revealAllMines();
+            robotThinkingElement.textContent = "Игра окончена! Найдена мина.";
+            return;
+        }
+        
+        if (board[row][col] === 0) {
+            for (let r = Math.max(0, row-1); r <= Math.min(ROWS-1, row+1); r++) {
+                for (let c = Math.max(0, col-1); c <= Math.min(COLS-1, col+1); c++) {
+                    if (r !== row || c !== col) revealCell(r, c);
+                }
+            }
+        }
+        
+        if (checkWin()) {
+            gameOver = true;
+            robotThinkingElement.textContent = "Поздравляем! Все мины обезврежены!";
+        }
+    }
+
+    function toggleFlag(row, col) {
+        if (revealed[row][col]) return;
+        flagged[row][col] = !flagged[row][col];
+        updateCounters();
+        renderBoard();
+    }
+
+    function checkWin() {
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                if (!revealed[r][c] && board[r][c] !== -1) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // Алгоритм игры робота
+    async function robotPlay() {
+        if (gameOver || !gameStarted) return;
+        
+        robotActive = true;
+        const solver = new MinesweeperSolver();
+        const move = solver.getNextMove();
+        
+        if (!move) {
+            robotThinkingElement.textContent = "Нет доступных ходов";
+            robotActive = false;
+            return;
+        }
+
+        switch(move.type) {
+            case 'reveal':
+                await robotMove(move.row, move.col, move.reason);
+                break;
+                
+            case 'flag':
+                await robotFlag(move.row, move.col, move.reason);
+                break;
+        }
+        
+        if (!gameOver) {
+            setTimeout(robotPlay, ROBOT_DELAY);
+        } else {
+            robotActive = false;
+        }
+    }
+
+    // Визуальные функции для робота
+    async function robotMove(row, col, message) {
+        robotThinkingElement.textContent = message;
+        const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+        if (cell) cell.classList.add('focused');
+        
+        await new Promise(resolve => setTimeout(resolve, ROBOT_DELAY));
+        
+        if (cell) cell.classList.remove('focused');
+        revealCell(row, col);
+        renderBoard();
+    }
+
+    async function robotFlag(row, col, message) {
+        robotThinkingElement.textContent = message;
+        const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+        if (cell) cell.classList.add('focused');
+        
+        await new Promise(resolve => setTimeout(resolve, ROBOT_DELAY));
+        
+        if (cell) cell.classList.remove('focused');
+        flagged[row][col] = true;
+        updateCounters();
+        renderBoard();
+    }
+
+    // Вспомогательные функции
+    function countAdjacentMines(row, col) {
+        let count = 0;
+        for (let r = Math.max(0, row-1); r <= Math.min(ROWS-1, row+1); r++) {
+            for (let c = Math.max(0, col-1); c <= Math.min(COLS-1, col+1); c++) {
+                if ((r !== row || c !== col) && mines.includes([r, c].toString())) count++;
+            }
+        }
+        return count;
+    }
+
+    function getNeighbors(row, col) {
+        const neighbors = [];
+        for (let r = Math.max(0, row-1); r <= Math.min(ROWS-1, row+1); r++) {
+            for (let c = Math.max(0, col-1); c <= Math.min(COLS-1, col+1); c++) {
+                if (r !== row || c !== col) neighbors.push([r, c]);
+            }
+        }
+        return neighbors;
+    }
+
+    function revealAllMines() {
+        for (const mine of mines) {
+            const [r, c] = mine.split(',').map(Number);
+            revealed[r][c] = true;
+        }
+        renderBoard();
+    }
+
+    function updateCounters() {
+        let opened = 0;
+        let flags = 0;
+        
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                if (revealed[r][c]) opened++;
+                if (flagged[r][c]) flags++;
+            }
+        }
+        
+        openedCount.textContent = opened;
+        flagsCount.textContent = flags;
+    }
+
+    function renderBoard() {
+        boardElement.innerHTML = '';
+        boardElement.style.gridTemplateColumns = `repeat(${COLS}, 20px)`;
+        
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.row = r;
+                cell.dataset.col = c;
+                
+                if (revealed[r][c]) {
+                    cell.classList.add('revealed');
+                    if (board[r][c] === -1) {
+                        cell.classList.add('mine');
+                        cell.textContent = '💣';
+                    } else if (board[r][c] > 0) {
+                        cell.textContent = board[r][c];
+                        const colors = ['', 'blue', 'green', 'red', 'darkblue', 'brown', 'teal', 'black', 'gray'];
+                        cell.style.color = colors[board[r][c]];
+                    }
+                } else if (flagged[r][c]) {
+                    cell.classList.add('flagged');
+                    cell.textContent = '🚩';
+                }
+                
+                cell.addEventListener('click', () => handleCellClick(r, c));
+                cell.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    handleRightClick(r, c);
+                });
+                
+                boardElement.appendChild(cell);
+            }
+        }
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // Обработчики событий
+    function handleCellClick(row, col) {
+        if (gameOver || robotActive) return;
+        
+        if (firstClick) {
+            firstClick = false;
+            generateBoard(row, col);
+        }
+        
+        revealCell(row, col);
+        renderBoard();
+        
+        if (!gameOver && gameStarted) {
+            setTimeout(robotPlay, ROBOT_DELAY);
+        }
+    }
+
+    function handleRightClick(row, col) {
+        if (gameOver || !gameStarted || robotActive) return;
+        toggleFlag(row, col);
+    }
+</script>
+</body>
+</html>

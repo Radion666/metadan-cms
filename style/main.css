@@ -1,0 +1,506 @@
+    :root {
+        --color-accent: #ffd500;
+    }
+
+    /* Тёмная тема (по умолчанию) */
+    body.theme-dark {
+        --bg-primary: #000000;
+        --bg-secondary: #222222;
+        --text-primary: #ffffff;
+        --text-secondary: rgba(255, 255, 255, 0.6);
+        --border-color: rgba(255, 255, 255, 0.1);
+        --header-bg: transparent;
+        --header-shadow: none;
+        --footer-text: rgba(255, 255, 255, 0.6);
+        --link-color: #ffffff;
+    }
+
+    /* Светлая тема */
+    body.theme-light {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f5f5f5;
+        --text-primary: #202020;
+        --text-secondary: rgba(32, 32, 32, 0.6);
+        --border-color: rgba(0, 0, 0, 0.1);
+        --header-bg: #ffffff;
+        --header-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        --footer-text: #202020;
+        --link-color: #202020;
+    }
+    /* Единый стиль для разделителей "|" */
+.divider {
+     font-family: 'Russo One', sans-serif;  /* этот шрифт всегда жирный */
+    font-weight: 400;                      /* дополнительная страховка */
+    font-size: 1.2em;                     /* слегка крупнее, если нужно */
+    line-height: 1;
+    display: inline-block;
+}
+
+    body {
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: 'Ruda', sans-serif;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    body,
+    html {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .logo,
+    .nav-text,
+    .nav-number,
+    .header-title {
+        font-family: 'Russo One', sans-serif;
+    }
+
+    .header,
+    .footer {
+        height: 90px;
+        position: fixed;
+        width: 100%;
+        z-index: 100;
+        background: transparent !important;
+    }
+
+    .header {
+        top: 0;
+        padding: 70px 60px 40px;
+        background: var(--header-bg) !important;
+        box-shadow: var(--header-shadow);
+    }
+
+    .header-title {
+        color: var(--text-primary);
+    }
+
+
+    .footer {
+        bottom: 0;
+        padding: 0 60px;
+        color: var(--footer-text);
+
+        .footer a {
+            color: var(--link-color);
+        }
+
+    }
+    .canvas-effect {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+    }
+
+   .nav-text {
+    opacity: 1;
+    transition: all 0.3s ease;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+    margin-right: 10px; /* ровно 10px до цифры */
+    transform-origin: right center; /* масштабирование влево */
+}
+
+.nav-text.active {
+    color: white;
+    transform: scale(1.6);
+}
+
+.nav-number {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    margin-right: 0;
+    transform-origin: right center; /* тоже масштабируем влево */
+}
+
+.nav-number.active {
+    color: white;
+    transform: scale(1.2);
+}
+
+    /* Классы для системного цвета */
+    .sys-color {
+        color: var(--color-accent);
+    }
+
+    .sys-bg {
+        background-color: var(--color-accent);
+    }
+
+    .sys-border {
+        border-color: var(--color-accent);
+    }
+
+    /* Стили кнопок */
+    .btn-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 0.75rem;
+        font-family: 'Russo One', sans-serif;
+        font-size: 14px;
+        text-transform: uppercase;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.2s ease-in-out;
+        transform: scale(1);
+    }
+
+    .btn:hover {
+        background-color: rgba(0, 0, 0, 0.5);
+        /* добавляем чёрный полупрозрачный фон */
+        transform: scale(1.02);
+    }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+    /* Белая кнопка */
+    .btn-white {
+        background: white;
+        color: #202020;
+    }
+
+    .btn-white:hover {
+        background-color: rgba(0, 0, 0, 0.5);
+        /* добавляем чёрный фон */
+        color: white;
+        /* цвет текста как при оригинальном hover */
+        border-color: white;
+        /* рамка белая */
+    }
+
+    /* Прозрачная кнопка с белой рамкой */
+    .btn-transparent {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+    .btn-transparent:hover {
+        background-color: rgba(0, 0, 0, 0.5);
+        color: #202020;
+        /* цвет текста как в оригинале */
+        border-color: white;
+        /* рамка остаётся белой */
+    }
+
+    /* Системная (жёлтая) кнопка */
+    .btn-sys {
+        background: var(--color-accent);
+        color: #202020;
+    }
+
+    .btn-sys:hover {
+        background-color: rgba(0, 0, 0, 0.5);
+        color: var(--color-accent);
+        /* цвет текста как в оригинале */
+        border-color: var(--color-accent);
+    }
+
+    /* Кнопка соглашения */
+    .btn-agreement {
+        background: transparent;
+        color: #202020;
+        border: 2px solid #202020;
+    }
+
+    .btn-agreement:hover {
+        background-color: rgba(0, 0, 0, 0.5);
+        color: white;
+        /* цвет текста как в оригинале */
+        border-color: #202020;
+        /* рамка остаётся чёрной */
+    }
+
+  
+
+
+    /* Стили для аккордеона услуг */
+    .services-accordion {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .service-item {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 20px;
+    }
+
+    .service-title {
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .service-title::after {
+        content: '+';
+        position: absolute;
+        right: 0;
+        top: 5px;
+        font-size: 28px;
+        color: var(--color-accent);
+        transition: transform 0.3s ease;
+    }
+
+    .service-title.active {
+        color: white !important;
+    }
+
+    .service-title.active::after {
+        content: '-';
+        transform: rotate(0deg);
+    }
+
+    .service-content {
+        display: none;
+        animation: fadeIn 0.4s ease;
+    }
+
+    .service-content.active {
+        display: block;
+    }
+
+    .service-icon {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        /* чтобы иконка не сжималась во флексах */
+    }
+
+    .service-icon svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        /* убирает лишние отступы */
+        stroke: var(--color-accent);
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Анимация пульсации */
+    @keyframes ping-slow {
+        0% {
+            transform: scale(0.9);
+            opacity: 1;
+        }
+
+        70%,
+        100% {
+            transform: scale(1.3);
+            opacity: 0;
+        }
+    }
+
+    .animate-ping-slow {
+        animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* Аккордеон */
+    .service-title {
+        position: relative;
+        padding-right: 40px;
+        transition: color 0.3s ease;
+    }
+
+    .service-title::after {
+        content: '+';
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 28px;
+        color: var(--color-accent);
+        transition: transform 0.3s ease;
+    }
+
+    .service-title.active::after {
+        content: '-';
+    }
+
+    .service-content {
+        overflow: hidden;
+        max-height: 0;
+        transition: max-height 0.5s ease, padding 0.3s ease;
+    }
+
+    .service-content.active {
+        max-height: 2000px;
+        /* Достаточно большое значение */
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    @keyframes ripple {
+        0% {
+            transform: scale(0.8);
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(1.5);
+            opacity: 0;
+        }
+    }
+
+    .animate-ripple-1 {
+        animation: ripple 3s infinite;
+    }
+
+    .animate-ripple-2 {
+        animation: ripple 3s infinite 1s;
+    }
+
+    .animate-ripple-3 {
+        animation: ripple 3s infinite 2s;
+    }
+
+    /* Показываем/скрываем эффекты в зависимости от устройства */
+    @media (max-width: 768px) {
+        .canvas-effect:not(.mobile-only) {
+            display: none;
+        }
+
+        .mobile-only {
+            display: block !important;
+        }
+    }
+
+    @media (min-width: 769px) {
+        .mobile-only {
+            display: none !important;
+        }
+    }
+
+    /* Стили для вкладок */
+    .tab-link {
+        font-family: 'Russo One', sans-serif;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        /* для лучшего визуального соответствия */
+        cursor: pointer;
+        transition: color 0.2s, opacity 0.3s ease, transform 0.3s ease;
+        transform-origin: bottom center; /* выравнивание по нижнему краю при масштабе */
+        position: relative; /* для псевдоэлемента линии */
+    }
+
+    .tab-link.active {
+        color: var(--color-accent);
+        transform: scale(1.2);
+    }
+
+    /* Линия прогресса под активной вкладкой (как в сторис) */
+.tab-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; /* отступ от текста до линии */
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-accent);
+    transform-origin: left center;
+    animation: progressLine 6s linear forwards;
+}
+@keyframes progressLine {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+    .tab-link.tab-hidden {
+        opacity: 0;
+        transform: translateX(20px);
+        pointer-events: none;
+    }
+
+    .tabs-container span {
+        font-family: 'Russo One', sans-serif;
+        font-size: 14px;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .tabs-container span.tab-hidden {
+        opacity: 0;
+        transform: translateX(20px);
+        pointer-events: none;
+    }
+
+    /* Контейнер, чтобы все блоки контента находились в одном месте */
+    .tab-contents {
+        display: grid;
+        position: relative;
+    }
+
+    /* Все блоки контента — в одной ячейке сетки */
+    .tab-content {
+        grid-area: 1 / 1 / 1 / 1;
+        /* все в первой строке и первом столбце */
+        transition: transform 0.3s ease, opacity 0.3s ease;
+        transform: translateX(-30px);
+        /* изначально скрыты слева */
+        opacity: 0;
+        pointer-events: none;
+        /* чтобы нельзя было кликнуть, пока не активен */
+    }
+
+    /* Активный блок — выезжает из левого положения */
+    .tab-content.active {
+        transform: translateX(0);
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* Неактивные блоки (включая тот, который был активен и стал неактивным) уходят вправо */
+    .tab-content:not(.active) {
+        transform: translateX(30px);
+        opacity: 0;
+    }
+
+    /* Класс для улучшения читаемости текста на сложном фоне (canvas) */
+.text-readable {
+    text-shadow:
+        -2px -2px 16px rgba(0, 0, 0, 0.4),
+         2px -2px 16px rgba(0, 0, 0, 0.4),
+        -2px  2px 16px rgba(0, 0, 0, 0.4),
+         2px  2px 16px rgba(0, 0, 0, 0.4),
+        -2px  0px 16px rgba(0, 0, 0, 0.4),
+         2px  0px 16px rgba(0, 0, 0, 0.4),
+         0px -2px 16px rgba(0, 0, 0, 0.4),
+         0px  2px 16px rgba(0, 0, 0, 0.4);
+}
+
+.desktop-only { display: block; }
+.mobile-only { display: none; }
+@media (max-width: 768px) {
+  .desktop-only { display: none; }
+  .mobile-only { display: block; }
+}

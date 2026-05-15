@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расширенный калькулятор оценки</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Левая часть - Конструктор формы -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h1 class="text-2xl font-bold text-center mb-6">Конструктор оценки</h1>
+            
+            <div class="space-y-6">
+                <!-- Управление категориями -->
+                <div class="border p-4 rounded-lg">
+                    <div class="flex justify-between items-center mb-3">
+                        <h2 class="text-lg font-semibold">Категории</h2>
+                        <button id="add-category" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-plus mr-1"></i>Добавить
+                        </button>
+                    </div>
+                    
+                    <div id="categories-container" class="space-y-4">
+                        <!-- Категории будут добавляться здесь -->
+                    </div>
+                </div>
+                
+                <!-- Предпросмотр формы -->
+                <div class="border p-4 rounded-lg">
+                    <h2 class="text-lg font-semibold mb-3">Форма для ввода данных</h2>
+                    <div id="form-preview" class="space-y-4">
+                        <p class="text-gray-500 text-sm">Добавьте категории и поля для отображения формы</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Правая часть - Результаты -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h1 class="text-2xl font-bold text-center mb-6">Результаты оценки</h1>
+            
+            <div class="space-y-6">
+                <!-- Входные данные -->
+                <div class="border p-4 rounded-lg">
+                    <h2 class="text-lg font-semibold mb-3">Входные данные</h2>
+                    <div id="input-values" class="text-sm text-gray-700">
+                        Данные не введены
+                    </div>
+                </div>
+                
+                <!-- Детали расчёта -->
+                <div class="border p-4 rounded-lg">
+                    <h2 class="text-lg font-semibold mb-3">Детали расчёта</h2>
+                    <div id="calculation-results" class="space-y-4">
+                        <div class="grid grid-cols-3 gap-2 font-medium text-sm">
+                            <div>Категория</div>
+                            <div class="text-right">Вес</div>
+                            <div class="text-right">Оценка</div>
+                        </div>
+                        <div id="category-results"></div>
+                        <div class="border-t pt-2 grid grid-cols-3 gap-2 font-medium">
+                            <div>Итого:</div>
+                            <div id="total-weight" class="text-right">0</div>
+                            <div id="total-score" class="text-right font-bold">0.00</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Подробные результаты -->
+                <div class="border p-4 rounded-lg">
+                    <h2 class="text-lg font-semibold mb-3">Подробные результаты</h2>
+                    <div id="detailed-results" class="space-y-3 text-sm">
+                        <div class="grid grid-cols-4 gap-2 font-medium">
+                            <div>Категория</div>
+                            <div>Поле</div>
+                            <div class="text-right">Вес</div>
+                            <div class="text-right">Значение</div>
+                        </div>
+                        <div id="fields-results"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Шаблон категории -->
+    <template id="category-template">
+        <div class="category-item border p-3 rounded-lg bg-gray-50">
+            <div class="flex justify-between items-center mb-2">
+                <input type="text" class="category-name font-medium p-1 border-b border-dashed" placeholder="Название категории">
+                <div class="flex space-x-2">
+                    <input type="number" min="1" class="category-weight w-16 p-1 border rounded" placeholder="Вес">
+                    <button class="remove-category text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="fields-container space-y-2 ml-4">
+                <!-- Поля будут добавляться здесь -->
+            </div>
+            
+            <button class="add-field mt-2 text-blue-500 hover:text-blue-700 text-sm">
+                <i class="fas fa-plus mr-1"></i>Добавить поле
+            </button>
+        </div>
+    </template>
+
+    <!-- Шаблон поля -->
+    <template id="field-template">
+        <div class="field-item flex justify-between items-center p-1 pl-3">
+            <input type="text" class="field-name p-1 border-b border-dashed w-24" placeholder="Имя поля">
+            <div class="flex items-center space-x-2">
+                <input type="number" min="1" class="field-weight w-16 p-1 border rounded" placeholder="Вес">
+                <button class="remove-field text-red-500 hover:text-red-700 text-sm">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Шаблон поля ввода -->
+    <template id="input-field-template">
+        <div class="input-field">
+            <label class="block text-sm font-medium mb-1">
+                <span class="field-label"></span>
+                <span class="weight-badge bg-gray-200 text-xs px-2 py-1 rounded ml-1">вес: <span class="weight-value"></span></span>
+            </label>
+            <input type="number" min="0" max="100" placeholder="0-100" 
+                   class="field-input w-full p-2 border rounded">
+        </div>
+    </template>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Глобальные переменные
+            let categories = [];
+            
+            // Элементы интерфейса
+            const categoriesContainer = document.getElementById('categories-container');
+            const formPreview = document.getElementById('form-preview');
+            const inputValuesDiv = document.getElementById('input-values');
+            const categoryResultsDiv = document.getElementById('category-results');
+            const fieldsResultsDiv = document.getElementById('fields-results');
+            const totalWeightSpan = document.getElementById('total-weight');
+            const totalScoreSpan = document.getElementById('total-score');
+            
+            // Добавление категории
+            document.getElementById('add-category').addEventListener('click', addCategory);
+            
+            function addCategory() {
+                const template = document.getElementById('category-template');
+                const clone = template.content.cloneNode(true);
+                
+                const categoryItem = clone.querySelector('.category-item');
+                const categoryName = clone.querySelector('.category-name');
+                const categoryWeight = clone.querySelector('.category-weight');
+                const removeBtn = clone.querySelector('.remove-category');
+                const addFieldBtn = clone.querySelector('.add-field');
+                const fieldsContainer = clone.querySelector('.fields-container');
+                
+                // Генерируем уникальный ID
+                const categoryId = 'category-' + Date.now();
+                categoryItem.dataset.id = categoryId;
+                
+                // Установка значений по умолчанию
+                categoryName.value = `Категория ${categoriesContainer.children.length + 1}`;
+                categoryWeight.value = '10';
+                
+                // Обработчики событий
+                removeBtn.addEventListener('click', () => {
+                    categoryItem.remove();
+                    updateFormPreview();
+                });
+                
+                addFieldBtn.addEventListener('click', () => {
+                    addField(fieldsContainer);
+                });
+                
+                // Добавляем первое поле
+                addField(fieldsContainer);
+                
+                categoriesContainer.appendChild(clone);
+                updateFormPreview();
+            }
+            
+            function addField(container) {
+                const template = document.getElementById('field-template');
+                const clone = template.content.cloneNode(true);
+                
+                const fieldItem = clone.querySelector('.field-item');
+                const fieldName = clone.querySelector('.field-name');
+                const fieldWeight = clone.querySelector('.field-weight');
+                const removeBtn = clone.querySelector('.remove-field');
+                
+                // Установка значений по умолчанию
+                fieldName.value = `Поле ${container.children.length + 1}`;
+                fieldWeight.value = '10';
+                
+                // Обработчик удаления
+                removeBtn.addEventListener('click', () => {
+                    fieldItem.remove();
+                    updateFormPreview();
+                });
+                
+                container.appendChild(clone);
+                updateFormPreview();
+            }
+            
+            function updateFormPreview() {
+                formPreview.innerHTML = '';
+                
+                // Собираем все категории
+                const categoryItems = categoriesContainer.querySelectorAll('.category-item');
+                
+                if (categoryItems.length === 0) {
+                    formPreview.innerHTML = '<p class="text-gray-500 text-sm">Добавьте категории и поля для отображения формы</p>';
+                    return;
+                }
+                
+                categoryItems.forEach(categoryItem => {
+                    const categoryName = categoryItem.querySelector('.category-name').value || 'Без названия';
+                    const categoryWeight = categoryItem.querySelector('.category-weight').value || '0';
+                    
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'border p-3 rounded-lg';
+                    
+                    const categoryHeader = document.createElement('h3');
+                    categoryHeader.className = 'font-medium mb-2';
+                    categoryHeader.textContent = `${categoryName} (вес: ${categoryWeight})`;
+                    categoryDiv.appendChild(categoryHeader);
+                    
+                    const fieldsContainer = document.createElement('div');
+                    fieldsContainer.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+                    
+                    // Собираем все поля в категории
+                    const fieldItems = categoryItem.querySelectorAll('.field-item');
+                    
+                    fieldItems.forEach(fieldItem => {
+                        const fieldName = fieldItem.querySelector('.field-name').value || 'Поле';
+                        const fieldWeight = fieldItem.querySelector('.field-weight').value || '0';
+                        
+                        const fieldTemplate = document.getElementById('input-field-template');
+                        const fieldClone = fieldTemplate.content.cloneNode(true);
+                        
+                        const label = fieldClone.querySelector('.field-label');
+                        const weightBadge = fieldClone.querySelector('.weight-badge');
+                        const weightValue = fieldClone.querySelector('.weight-value');
+                        const input = fieldClone.querySelector('.field-input');
+                        
+                        label.textContent = fieldName;
+                        weightValue.textContent = fieldWeight;
+                        input.dataset.category = categoryName;
+                        input.dataset.field = fieldName;
+                        input.dataset.weight = fieldWeight;
+                        
+                        fieldsContainer.appendChild(fieldClone);
+                    });
+                    
+                    categoryDiv.appendChild(fieldsContainer);
+                    formPreview.appendChild(categoryDiv);
+                });
+                
+                // Добавляем кнопку расчёта
+                const calculateBtn = document.createElement('button');
+                calculateBtn.id = 'calculate-btn';
+                calculateBtn.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition mt-4';
+                calculateBtn.textContent = 'Рассчитать оценку';
+                calculateBtn.addEventListener('click', calculateResults);
+                formPreview.appendChild(calculateBtn);
+            }
+            
+            function calculateResults() {
+                // Собираем структуру данных
+                const data = {
+                    categories: []
+                };
+                
+                const categoryItems = categoriesContainer.querySelectorAll('.category-item');
+                
+                categoryItems.forEach(categoryItem => {
+                    const categoryName = categoryItem.querySelector('.category-name').value || 'Без названия';
+                    const categoryWeight = parseInt(categoryItem.querySelector('.category-weight').value) || 0;
+                    
+                    const category = {
+                        name: categoryName,
+                        weight: categoryWeight,
+                        fields: []
+                    };
+                    
+                    // Собираем поля
+                    const fieldItems = categoryItem.querySelectorAll('.field-item');
+                    
+                    fieldItems.forEach(fieldItem => {
+                        const fieldName = fieldItem.querySelector('.field-name').value || 'Поле';
+                        const fieldWeight = parseInt(fieldItem.querySelector('.field-weight').value) || 0;
+                        
+                        // Находим соответствующее поле ввода
+                        const input = formPreview.querySelector(`input[data-category="${categoryName}"][data-field="${fieldName}"]`);
+                        const value = input.value.trim() === '' ? null : parseInt(input.value);
+                        
+                        category.fields.push({
+                            name: fieldName,
+                            weight: fieldWeight,
+                            value: value
+                        });
+                    });
+                    
+                    data.categories.push(category);
+                });
+                
+                // Отображаем входные данные
+                displayInputData(data);
+                
+                // Рассчитываем результаты
+                const results = calculateScores(data);
+                
+                // Отображаем результаты
+                displayResults(results);
+            }
+            
+            function displayInputData(data) {
+                let html = '<div class="grid grid-cols-4 gap-2 text-sm">';
+                html += '<div class="font-medium">Категория</div>';
+                html += '<div class="font-medium">Поле</div>';
+                html += '<div class="font-medium text-right">Вес</div>';
+                html += '<div class="font-medium text-right">Значение</div>';
+                
+                data.categories.forEach(category => {
+                    category.fields.forEach(field => {
+                        html += `<div>${category.name}</div>`;
+                        html += `<div>${field.name}</div>`;
+                        html += `<div class="text-right">${field.weight}</div>`;
+                        html += `<div class="text-right">${field.value !== null ? field.value : 'null'}</div>`;
+                    });
+                });
+                
+                html += '</div>';
+                inputValuesDiv.innerHTML = html;
+            }
+            
+            function calculateScores(data) {
+                const results = {
+                    categories: [],
+                    totalWeight: 0,
+                    totalScore: 0,
+                    weightedTotalScore: 0
+                };
+                
+                let totalAvailableWeight = 0;
+                let totalWeightedSum = 0;
+                
+                data.categories.forEach(category => {
+                    const categoryResult = {
+                        name: category.name,
+                        weight: category.weight,
+                        fields: [],
+                        fieldCount: 0,
+                        sumValues: 0,
+                        sumWeights: 0,
+                        sumWeightedValues: 0,
+                        avgScore: 0,
+                        weightedScore: 0
+                    };
+                    
+                    // Рассчитываем показатели по полям
+                    category.fields.forEach(field => {
+                        const fieldResult = {
+                            name: field.name,
+                            weight: field.weight,
+                            value: field.value,
+                            weightedValue: field.value !== null ? field.value * field.weight : null
+                        };
+                        
+                        categoryResult.fields.push(fieldResult);
+                        
+                        if (field.value !== null) {
+                            categoryResult.fieldCount++;
+                            categoryResult.sumValues += field.value;
+                            categoryResult.sumWeights += field.weight;
+                            categoryResult.sumWeightedValues += fieldResult.weightedValue;
+                        }
+                    });
+                    
+                    // Рассчитываем средние значения
+                    if (categoryResult.fieldCount > 0) {
+                        categoryResult.avgScore = categoryResult.sumValues / categoryResult.fieldCount;
+                        categoryResult.weightedScore = categoryResult.sumWeightedValues / categoryResult.sumWeights;
+                    }
+                    
+                    // Добавляем категорию к общим результатам
+                    results.categories.push(categoryResult);
+                    
+                    // Считаем общие показатели
+                    if (categoryResult.fieldCount > 0) {
+                        totalAvailableWeight += category.weight;
+                        totalWeightedSum += categoryResult.weightedScore * category.weight;
+                    }
+                });
+                
+                // Рассчитываем итоговые оценки
+                if (totalAvailableWeight > 0) {
+                    results.weightedTotalScore = totalWeightedSum / totalAvailableWeight;
+                }
+                
+                // Простая средняя (без учёта весов)
+                const validCategories = results.categories.filter(c => c.fieldCount > 0);
+                if (validCategories.length > 0) {
+                    results.totalScore = validCategories.reduce((sum, c) => sum + c.avgScore, 0) / validCategories.length;
+                }
+                
+                results.totalWeight = totalAvailableWeight;
+                
+                return results;
+            }
+            
+            function displayResults(results) {
+                // Отображаем результаты по категориям
+                let categoryHtml = '';
+                let fieldsHtml = '';
+                
+                results.categories.forEach(category => {
+                    // Строка категории
+                    categoryHtml += `<div class="grid grid-cols-3 gap-2 text-sm mb-1 ${category.fieldCount > 0 ? 'text-gray-800' : 'text-gray-400'}">`;
+                    categoryHtml += `<div>${category.name}</div>`;
+                    categoryHtml += `<div class="text-right">${category.weight}</div>`;
+                    
+                    if (category.fieldCount > 0) {
+                        categoryHtml += `<div class="text-right">${category.weightedScore.toFixed(2)}</div>`;
+                    } else {
+                        categoryHtml += `<div class="text-right">-</div>`;
+                    }
+                    
+                    categoryHtml += `</div>`;
+                    
+                    // Подробные результаты по полям
+                    category.fields.forEach(field => {
+                        fieldsHtml += `<div class="grid grid-cols-4 gap-2 text-sm ${field.value !== null ? 'text-gray-800' : 'text-gray-400'}">`;
+                        fieldsHtml += `<div>${category.name}</div>`;
+                        fieldsHtml += `<div>${field.name}</div>`;
+                        fieldsHtml += `<div class="text-right">${field.weight}</div>`;
+                        
+                        if (field.value !== null) {
+                            fieldsHtml += `<div class="text-right">${field.value} (${field.weightedValue})</div>`;
+                        } else {
+                            fieldsHtml += `<div class="text-right">null</div>`;
+                        }
+                        
+                        fieldsHtml += `</div>`;
+                    });
+                });
+                
+                categoryResultsDiv.innerHTML = categoryHtml;
+                fieldsResultsDiv.innerHTML = fieldsHtml;
+                
+                // Итоговые значения
+                totalWeightSpan.textContent = results.totalWeight;
+                totalScoreSpan.textContent = results.weightedTotalScore.toFixed(2);
+            }
+            
+            // Добавляем первую категорию при загрузке
+            addCategory();
+        });
+    </script>
+</body>
+</html>

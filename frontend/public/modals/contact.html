@@ -1,0 +1,22 @@
+<div class="modal__container">
+    <div class="modal__header">
+        <h3 class="modal__title">ЧАТ С КБ</h3>
+        <button class="modal__close" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+    <div class="modal__body chat-container">
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                👋 Привет! Я помощник КБ Метадан. Для начала решите простую капчу: сколько будет 5 + 3?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Ваш ответ..." maxlength="200">
+            <button id="chatSendBtn">➤</button>
+        </div>
+    </div>
+</div>

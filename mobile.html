@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Metadan — Аналитика · Архитектура · Администрирование</title>
+    <meta name="description" content="Три шага к цифровой гармонии: Аналитика, Архитектура, Администрирование. КБ Метадан.">
+
+    <link rel="stylesheet" href="style/main.css">
+    <link rel="stylesheet" href="style/fonts.css">
+    <link rel="stylesheet" href="style/modal.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-primary);
+        }
+
+        /* Контейнер слайдера */
+        .stories-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        .stories-slider {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            will-change: transform;
+        }
+        .story-slide {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Оффер (заголовок) */
+        .story-slide h1 {
+            font-size: 70px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            margin-top: 60px;
+        }
+        @media (max-width: 768px) {
+            .story-slide h1 {
+                font-size: 12vw !important;
+                margin-top: 120px;
+            }
+        }
+
+        /* ========== ВЕРТИКАЛЬНЫЕ ТАБЫ (линии внутри) ========== */
+        .tabs-vertical {
+            position: fixed;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            pointer-events: none;
+        }
+        .tab-word {
+            font-family: 'Russo One', sans-serif;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.2s ease;
+            pointer-events: auto;
+            padding: 4px 8px;
+        }
+        .tab-word.active {
+            color: white;
+            font-size: 26px;
+            transform: scale(1.05);
+        }
+
+        /* ========== ЛИНИИ СТОРИС — внутри блока табов ========== */
+        .stories-lines {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            width: auto;
+        }
+        .story-line {
+            height: 3px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            width: 30px;
+            transition: width 0.2s ease;
+        }
+        .story-line.active {
+            width: 120px;
+        }
+        .line-fill {
+            width: 0%;
+            height: 100%;
+            background-color: var(--color-accent);
+            border-radius: 4px;
+            transition: width 0.05s linear;
+        }
+        .story-line.active .line-fill {
+            animation: fillProgress 5s linear forwards;
+        }
+        @keyframes fillProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        @media (max-width: 600px) {
+            .tabs-vertical {
+                top: 30%;
+                gap: 8px;
+            }
+            .tab-word {
+                font-size: 14px;
+            }
+            .tab-word.active {
+                font-size: 20px;
+            }
+            .stories-lines {
+                gap: 8px;
+                margin-top: 16px;
+            }
+            .story-line {
+                width: 24px;
+            }
+            .story-line.active {
+                width: 90px;
+            }
+        }
+        @media (max-height: 600px) {
+            .tabs-vertical {
+                top: 28%;
+                gap: 6px;
+            }
+            .tab-word {
+                font-size: 12px;
+            }
+            .tab-word.active {
+                font-size: 18px;
+            }
+            .stories-lines {
+                margin-top: 12px;
+                gap: 6px;
+            }
+            .story-line {
+                width: 20px;
+            }
+            .story-line.active {
+                width: 70px;
+            }
+        }
+
+        /* ОФФЕР (ЗАГОЛОВОК) */
+        .story-slide h1 {
+            font-size: 70px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            margin-top: 15vh;
+        }
+        @media (max-width: 768px) {
+            .story-slide h1 {
+                font-size: 12vw !important;
+                margin-top: 10vh;
+            }
+        }
+        @media (max-height: 600px) {
+            .story-slide h1 {
+                margin-top: 5vh;
+                font-size: 10vw !important;
+            }
+        }
+
+        /* ========== НОВЫЙ ФУТЕР: 2 КНОПКИ В ОДНОЙ СТРОКЕ ========== */
+        .mobile-footer {
+            position: fixed;
+            bottom: 24px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            z-index: 30;
+        }
+        
+        /* Белая кнопка-бургер (квадратная) — стилизуем под btn-white из main.css */
+        .burger-white {
+            width: 52px;
+            height: 52px;
+            background: white;           /* белый фон как у btn-white */
+            border-radius: 0.75rem;      /* такой же радиус как у кнопок */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+            border: 2px solid transparent;
+        }
+        .burger-white:hover {
+            background-color: rgba(0, 0, 0, 0.5);
+            transform: scale(1.02);
+        }
+        .burger-white:active {
+            transform: scale(0.98);
+        }
+        .burger-white svg {
+            width: 28px;
+            height: 28px;
+            fill: #202020;   /* чёрный цвет иконки как у btn-white текста */
+            display: block;
+            transition: fill 0.2s;
+        }
+        .burger-white:hover svg {
+            fill: white;      /* при ховере иконка становится белой (как текст btn-white:hover) */
+        }
+        
+        /* Кнопка "Обсудить проект" — полная ширина, но не слишком узкая */
+        .mobile-footer .btn-sys {
+            margin: 0;
+            flex: 1;   
+            height: 52px;                /* занимает всё свободное место */
+            min-width: 180px;          /* минимальная ширина, чтобы не сжималась в кашу */
+            text-align: center;
+            white-space: nowrap;
+            padding: 12px 24px;
+            background: var(--color-accent);
+            color: #202020;
+        }
+        /* адаптация для маленьких экранов */
+        @media (max-width: 600px) {
+            .mobile-footer {
+                bottom: 18px;
+                left: 16px;
+                right: 16px;
+                gap: 12px;
+            }
+            .burger-white {
+                width: 46px;
+                height: 46px;
+            }
+            .burger-white svg {
+                width: 24px;
+                height: 24px;
+            }
+            .mobile-footer .btn-sys {
+                min-width: 140px;
+                padding: 10px 16px;
+                font-size: 12px;
+                white-space: normal;    /* перенос, если совсем мало места */
+            }
+        }
+        @media (max-width: 420px) {
+            .mobile-footer .btn-sys {
+                min-width: 120px;
+                font-size: 11px;
+                padding: 8px 12px;
+            }
+        }
+
+        /* Логотип */
+        .top-logo {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 20;
+            width: 48px;
+            height: auto;
+            opacity: 0.9;
+        }
+
+        /* Canvas фон */
+        #mobileCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .story-slide {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Скрываем лишние элементы (десктопные) */
+        .header, .footer, .swiper, nav.fixed, .mobile-tabbar, .burger-menu {
+            display: none !important;
+        }
+
+        /* Читаемость текста */
+        .text-readable {
+            text-shadow: -2px -2px 16px rgba(0,0,0,0.4), 2px -2px 16px rgba(0,0,0,0.4), -2px 2px 16px rgba(0,0,0,0.4), 2px 2px 16px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body class="theme-dark">
+    <canvas id="mobileCanvas" class="canvas-effect mobile-only"></canvas>
+
+    <!-- Логотип -->
+    <img src="svg/logo_vertical.svg" alt="METADAN" class="top-logo">
+
+    <!-- Табы + линии сторис (внутри) -->
+    <div class="tabs-vertical" id="tabsContainer">
+        <div class="tab-word" data-index="0">АНАЛИТИКА</div>
+        <div class="tab-word" data-index="1">АРХИТЕКТУРА</div>
+        <div class="tab-word" data-index="2">АДМИНИСТРИРОВАНИЕ</div>
+        
+        <!-- Линии сторис теперь внутри табов -->
+        <div class="stories-lines" id="storiesLines">
+            <div class="story-line" data-line="0">
+                <div class="line-fill"></div>
+            </div>
+            <div class="story-line" data-line="1">
+                <div class="line-fill"></div>
+            </div>
+            <div class="story-line" data-line="2">
+                <div class="line-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- НОВЫЙ ФУТЕР: белая кнопка-бургер (как btn-white) + жёлтая кнопка "Обсудить проект" -->
+    <div class="mobile-footer">
+        <!-- Белая квадратная кнопка с иконкой гамбургера -->
+        <div class="burger-white" id="burgerMenuBtn">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+            </svg>
+        </div>
+        <!-- Стандартная жёлтая кнопка "Обсудить проект" (стиль btn-sys) -->
+        <button class="btn btn-sys" data-modal="contact">Обсудить проект</button>
+    </div>
+
+    <div class="stories-container">
+        <div class="stories-slider" id="storiesSlider">
+            <div class="story-slide text-readable" data-index="0">
+                <h1>
+                    <span class="sys-color block">РЕШАЕМ</span>
+                    <span class="block">ЦИФРОВЫЕ</span>
+                    <span class="block">ПРОБЛЕМЫ</span>
+                </h1>
+            </div>
+            <div class="story-slide text-readable" data-index="1">
+                <h1>
+                    <span class="sys-color block">СРАЗУ</span>
+                    <span class="block">ДЕЛАЕМ</span>
+                    <span class="block">ПРАВИЛЬНО</span>
+                </h1>
+            </div>
+            <div class="story-slide text-readable" data-index="2">
+                <h1>
+                    <span class="sys-color block">ДЕРЖИМ</span>
+                    <span class="block">РУКУ</span>
+                    <span class="block">НА ПУЛЬСЕ</span>
+                </h1>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/modal.js"></script>
+    <script src="effects/canvas_mob.js"></script>
+
+   <script>
+    (function() {
+        // ---------- Canvas эффект ----------
+        let currentRegenerate = null;
+        
+        function initMobileCanvas() {
+            const canvas = document.getElementById('mobileCanvas');
+            if (!canvas) return;
+            if (typeof effectMobile === 'function') {
+                const regenerateFn = effectMobile(canvas);
+                if (typeof regenerateFn === 'function') {
+                    currentRegenerate = regenerateFn;
+                    randomizeEffect();
+                }
+            }
+        }
+        
+        function randomizeEffect() {
+            if (!currentRegenerate) return;
+            const randomSettings = {
+                curlIntensity: 0.2 + Math.random() * 0.6,
+                baseRadiusMultiplier: 0.2 + Math.random() * 0.6,
+                maxRadius: 300 + Math.random() * 300
+            };
+            currentRegenerate(randomSettings);
+        }
+        
+        // ---------- Слайдер, табы, линии ----------
+        const slider = document.getElementById('storiesSlider');
+        const slides = document.querySelectorAll('.story-slide');
+        const tabs = document.querySelectorAll('.tab-word');
+        const lines = document.querySelectorAll('.story-line');
+        let currentIndex = 0;
+        let startX = 0;
+        let isDragging = false;
+        let autoTimer = null;
+        const PROGRESS_DURATION = 5000; // 5 секунд
+        
+        function resetAutoTimer() {
+            if (autoTimer) clearTimeout(autoTimer);
+            autoTimer = setTimeout(() => {
+                nextSlide();
+            }, PROGRESS_DURATION);
+        }
+        
+        function activateLine(index, restartAnimation = true) {
+            lines.forEach((line, i) => {
+                const fill = line.querySelector('.line-fill');
+                if (i === index) {
+                    line.classList.add('active');
+                    if (restartAnimation) {
+                        fill.style.animation = 'none';
+                        void fill.offsetHeight;
+                        fill.style.animation = `fillProgress ${PROGRESS_DURATION/1000}s linear forwards`;
+                    }
+                } else {
+                    line.classList.remove('active');
+                    fill.style.animation = 'none';
+                    fill.style.width = '0%';
+                }
+            });
+        }
+        
+        function setActiveTab(index) {
+            tabs.forEach((tab, i) => {
+                if (i === index) tab.classList.add('active');
+                else tab.classList.remove('active');
+            });
+        }
+        
+        function goToSlide(index, animate = true) {
+            index = ((index % slides.length) + slides.length) % slides.length;
+            if (index === currentIndex) return;
+            currentIndex = index;
+            slider.style.transition = animate ? 'transform 0.3s ease-out' : 'none';
+            slider.style.transform = `translateX(-${currentIndex * 100}%)`;
+            if (!animate) slider.offsetHeight;
+            setActiveTab(currentIndex);
+            randomizeEffect();
+            activateLine(currentIndex, true);
+            resetAutoTimer();
+        }
+        
+        function nextSlide() {
+            let nextIndex = currentIndex + 1;
+            if (nextIndex >= slides.length) nextIndex = 0;
+            goToSlide(nextIndex, true);
+        }
+        
+        function prevSlide() {
+            let prevIndex = currentIndex - 1;
+            if (prevIndex < 0) prevIndex = slides.length - 1;
+            goToSlide(prevIndex, true);
+        }
+        
+        // ---------- Свайпы: только переключение, без перезапуска текущей линии ----------
+        slider.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            isDragging = true;
+        });
+        
+        slider.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            const endX = e.changedTouches[0].clientX;
+            const diff = endX - startX;
+            if (Math.abs(diff) > 30) {
+                if (diff > 0) prevSlide();
+                else nextSlide();
+            }
+            isDragging = false;
+        });
+        
+        // Для мыши (тестирование)
+        slider.addEventListener('mousedown', (e) => {
+            startX = e.clientX;
+            isDragging = true;
+            e.preventDefault();
+        });
+        
+        window.addEventListener('mouseup', (e) => {
+            if (!isDragging) return;
+            const endX = e.clientX;
+            const diff = endX - startX;
+            if (Math.abs(diff) > 30) {
+                if (diff > 0) prevSlide();
+                else nextSlide();
+            }
+            isDragging = false;
+        });
+        
+        // Клик по табам
+        tabs.forEach((tab, idx) => {
+            tab.addEventListener('click', () => {
+                if (idx !== currentIndex) {
+                    goToSlide(idx, true);
+                }
+            });
+        });
+        
+        // Автоматическое переключение по окончании анимации линии
+        lines.forEach((line, idx) => {
+            const fill = line.querySelector('.line-fill');
+            fill.addEventListener('animationend', () => {
+                if (idx === currentIndex) {
+                    nextSlide();
+                }
+            });
+        });
+        
+        // Кнопка бургер
+        const burgerBtn = document.getElementById('burgerMenuBtn');
+        if (burgerBtn) {
+            burgerBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                alert('📱 Меню в разработке');
+            });
+        }
+        
+        // Старт
+        initMobileCanvas();
+        setActiveTab(0);
+        activateLine(0, true);
+        resetAutoTimer();
+        
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                if (!currentRegenerate) initMobileCanvas();
+            });
+        }
+        setTimeout(() => randomizeEffect(), 100);
+        
+        window.addEventListener('resize', () => {
+            activateLine(currentIndex, true);
+            resetAutoTimer();
+        });
+    })();
+</script>
+</body>
+</html>
