@@ -1,4 +1,3 @@
-cat > .clinerules << 'EOF'
 # Metadan CMS — правила для Cline
 
 ## Общие требования
@@ -40,4 +39,54 @@ cat > .clinerules << 'EOF'
 - В режиме architect: сначала проектируй структуру, типы, API
 - В режиме code: генерируй код строго по архитектуре
 - В режиме debug: исправляй ошибки, не меняя общей архитектуры
-EOF
+
+## ⚠️ Среда выполнения (ВАЖНО!)
+
+### Терминал: PowerShell (НЕ CMD!)
+Текущая система использует **PowerShell** как дефолтный терминал в VS Code. Это критично для команд:
+
+#### ❌ НЕ работает в PowerShell:
+- `command1 && command2` — ошибка "Лексема '&&' не является допустимым разделителем"
+- `cd dir && command` — то же самое
+- `if exist file (action)` — CMD-синтаксис, не PowerShell
+- `pip` — не в PATH (зависит от установки Python)
+
+#### ✅ Работает в PowerShell:
+- `cd dir; command` — точка с запятой вместо &&
+- `Set-Location dir; command`
+- `python -m pip install ...` — если Python в PATH
+- `npx tsc --noEmit` — работает через npx
+- `Set-Location d:\metadan_vps\frontend; npx tsc --noEmit` — компиляция TS
+- `docker ps` — если Docker Desktop запущен
+- `docker-compose up -d` — если Docker Desktop запущен
+
+#### ✅ Работает в CMD:
+- `command1 && command2` — цепочка команд
+- `if exist file (action)`
+- `pip install ...` — если Python добавлен в PATH
+- Все BAT-скрипты (start.bat)
+
+### Правила для execute_command:
+1. **Никогда не используй `&&`** — это не работает в PowerShell
+2. Используй `;` (точку с запятой) для цепочки команд в PowerShell
+3. Для множественных команд: `Set-Location path; command1; command2`
+4. Для проверки файлов: `Test-Path file` вместо `if exist`
+5. `pip` может не быть в PATH — используй `python -m pip`
+6. `docker` требует запущенный Docker Desktop
+
+### Установка зависимостей:
+- **Python/pip**: Не гарантирован в PATH. Используй `python -m pip` или `start.bat` (вариант 2)
+- **npm/npx**: Доступен (npx 11.12.1 проверен)
+- **Node.js**: Доступен
+- **Docker**: Установлен, но Desktop может быть не запущен
+
+### TypeScript компиляция:
+```powershell
+Set-Location d:\metadan_vps\frontend; npx tsc --noEmit
+```
+
+### Запуск проекта:
+- **Через Docker**: `docker-compose up -d --build` (нужен запущенный Docker Desktop)
+- **Локально**: Запустить `start.bat` (выберет вариант 2 — PostgreSQL в Docker, остальное локально)
+- **Ручной запуск backend**: `cd d:\metadan_vps\backend; python -m uvicorn app.main:app --reload --port 8000`
+- **Ручной запуск frontend**: `cd d:\metadan_vps\frontend; npm run dev`

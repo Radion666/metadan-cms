@@ -26,13 +26,7 @@ SEED_DOCUMENTS = {
 
 
 async def seed():
-    if settings.ENVIRONMENT == "development":
-        db_path = os.path.join(os.path.dirname(__file__), "metadan.db")
-        db_url = f"sqlite+aiosqlite:///{db_path}"
-    else:
-        db_url = settings.DATABASE_URL.replace("postgresql+asyncpg://", "postgresql+psycopg://")
-
-    engine = create_async_engine(db_url, echo=True)
+    engine = create_async_engine(settings.DATABASE_URL, echo=True)
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
     # Убеждаемся, что таблицы созданы
@@ -49,7 +43,6 @@ async def seed():
                 continue
 
             # Читаем MD файл
-            # Ищем в content/documents/ относительно корня проекта
             content_dir = os.path.join(os.path.dirname(__file__), "..", "content", "documents")
             md_path = os.path.join(content_dir, f"{slug}.md")
 

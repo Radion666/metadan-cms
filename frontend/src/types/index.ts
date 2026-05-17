@@ -37,3 +37,95 @@ export interface Stats {
   active_users: number
   total_activity_logs: number
 }
+
+// === Blog types ===
+
+export type CoverType = 'none' | 'image' | 'canvas' | 'miniapp'
+
+export interface BlogPostListItem {
+  id: number
+  slug: string
+  title: string
+  subtitle: string | null
+  cover_type: CoverType
+  cover_value: string | null
+  cover_title: string | null
+  excerpt: string | null
+  category: string
+  tags: string[] | null
+  is_published: boolean
+  published_at: string | null
+  updated_at: string | null
+}
+
+export interface BlogPostResponse {
+  id: number
+  slug: string
+  title: string
+  subtitle: string | null
+  content: string
+  cover_type: CoverType
+  cover_value: string | null
+  cover_title: string | null
+  excerpt: string | null
+  category: string
+  tags: string[] | null
+  is_published: boolean
+  published_at: string | null
+  meta: Record<string, string> | null
+  version: number
+  created_at: string
+  updated_at: string | null
+}
+
+export interface BlogPostRendered {
+  id: number
+  slug: string
+  title: string
+  subtitle: string | null
+  html: string
+  cover_type: CoverType
+  cover_value: string | null
+  cover_title: string | null
+  excerpt: string | null
+  category: string
+  tags: string[] | null
+  meta: Record<string, string> | null
+  published_at: string | null
+  created_at: string
+  updated_at: string | null
+}
+
+export interface BlogPostCreate {
+  slug: string
+  title: string
+  subtitle?: string | null
+  content: string
+  cover_type?: CoverType
+  cover_value?: string | null
+  cover_title?: string | null
+  excerpt?: string | null
+  category?: string
+  tags?: string[] | null
+  is_published?: boolean
+  meta?: Record<string, string> | null
+}
+
+export interface BlogPostUpdate {
+  slug?: string
+  title?: string
+  subtitle?: string | null
+  content?: string
+  cover_type?: CoverType
+  cover_value?: string | null
+  cover_title?: string | null
+  excerpt?: string | null
+  category?: string
+  tags?: string[] | null
+  is_published?: boolean
+  meta?: Record<string, string> | null
+}
+
+export interface BlogTagList {
+  tags: string[]
+}

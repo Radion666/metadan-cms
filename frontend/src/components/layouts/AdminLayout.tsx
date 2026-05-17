@@ -9,7 +9,8 @@ import {
   MenuIcon,
   CloseIcon,
   ExternalLinkIcon,
-  DocumentIcon
+  DocumentIcon,
+  BlogIcon
 } from '../ui/Icons'
 
 export default function AdminLayout() {
@@ -19,6 +20,7 @@ export default function AdminLayout() {
 
   const navigation = [
     { name: 'Дашборд', href: '/admin/dashboard', icon: DashboardIcon },
+    { name: 'Блог', href: '/admin/blog', icon: BlogIcon },
     { name: 'Документы', href: '/admin/documents', icon: DocumentIcon },
     { name: 'Пользователи', href: '/admin/users', icon: UsersIcon },
     { name: 'Логи активности', href: '/admin/activity-logs', icon: ActivityIcon },

@@ -50,11 +50,14 @@ dist-ssr/
 logs/
 *.log
 
-# Database (SQLite)
+# Database (SQLite — legacy, kept for reference)
 metadan.db
 *.db
 *.sqlite
 *.sqlite3
+
+# Uploads (blog covers, etc.)
+backend/uploads/
 
 # Docker
 .dockerignore

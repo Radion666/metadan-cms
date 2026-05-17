@@ -80,3 +80,14 @@ export const ExternalLinkIcon = ({ className = '' }: { className?: string }) => 
     <path d="M10 14L21 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 )
+
+export const BlogIcon = ({ className = '' }: { className?: string }) => (
+  <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 4H16C16.5304 4 17.0391 4.21071 17.4142 4.58579C17.7893 4.96086 18 5.46957 18 6V18C18 18.5304 17.7893 19.0391 17.4142 19.4142C17.0391 19.7893 16.5304 20 16 20H4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M4 4V20" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M4 12H18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M4 8H18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M4 16H18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M4 20H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+)
